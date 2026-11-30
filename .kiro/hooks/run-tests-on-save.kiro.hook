@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "name": "Run tests on source save",
+  "description": "Runs the node:test suite whenever a JavaScript file in src/ or tests/ is saved.",
+  "version": "1",
+  "when": { "type": "fileEdited", "patterns": ["src/**/*.js", "tests/**/*.js"] },
+  "then": { "type": "runCommand", "command": "npm test" }
+}

@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "name": "Validate structure on new file",
+  "description": "Checks Kiro files, hooks, agents and npm script wiring whenever a new file is created in the project.",
+  "version": "1",
+  "when": { "type": "fileCreated", "patterns": ["src/**/*", "scripts/**/*", ".kiro/**/*", "data/**/*"] },
+  "then": { "type": "runCommand", "command": "npm run validate" }
+}

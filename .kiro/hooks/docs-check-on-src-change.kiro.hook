@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "name": "Docs-missing check",
+  "description": "When a source module changes, verifies that every module in src/ is mentioned in README.md or docs/.",
+  "version": "1",
+  "when": { "type": "fileEdited", "patterns": ["src/**/*.js"] },
+  "then": { "type": "runCommand", "command": "npm run check-docs" }
+}

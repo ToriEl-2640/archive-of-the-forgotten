@@ -103,7 +103,7 @@ const relations = [
 ];
 
 const mystery = (n, id, title, question, status, linked) => ({
-  id: `sample-mys-${id}`, title, question, status, linkedRecordIds: linked.map((x) => `sample-rec-${x}`),
+  id: `sample-mys-${id}`, title, question, status, linkedRecordIds: linked.map((x) => `sample-rec-${x}`), explanations: [],
   isSample: true, createdAt: T0, updatedAt: `2026-02-${String(10 + n)}T09:00:00.000Z`,
 });
 

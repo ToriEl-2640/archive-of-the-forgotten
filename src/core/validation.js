@@ -110,7 +110,10 @@ export function validateMysteryInput(input) {
   else if (question.length > LIMITS.question) errors.question = `Question must be at most ${LIMITS.question} characters.`;
   const status = input.status === undefined || input.status === '' ? 'Unexplored' : input.status;
   if (!MYSTERY_STATUSES.includes(status)) errors.status = 'Unknown mystery status.';
-  return result(errors, { title, question, status, linkedRecordIds: normalizeIds(input.linkedRecordIds) });
+  const explanations = (Array.isArray(input.explanations) ? input.explanations : []).map(str).filter(Boolean);
+  if (explanations.length > 10) errors.explanations = 'At most 10 possible explanations.';
+  if (explanations.some((x) => x.length > LIMITS.note)) errors.explanations = `Each explanation must be at most ${LIMITS.note} characters.`;
+  return result(errors, { title, question, status, linkedRecordIds: normalizeIds(input.linkedRecordIds), explanations });
 }
 
 /**

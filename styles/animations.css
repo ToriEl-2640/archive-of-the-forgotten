@@ -1,0 +1,19 @@
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes flicker { 0%, 100% { opacity: 1; } 47% { opacity: 1; } 50% { opacity: 0.8; } 53% { opacity: 1; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.site-main > * { animation: rise 0.35s ease-out both; }
+.brand-mark { animation: flicker 6s infinite; }
+.intro-line { opacity: 0; transform: translateY(8px); transition: opacity 0.9s ease, transform 0.9s ease; }
+.intro-line.is-shown { opacity: 1; transform: none; }
+.skeleton { background: linear-gradient(90deg, var(--violet-deep) 25%, color-mix(in srgb, var(--arcane) 25%, var(--violet-deep)) 50%, var(--violet-deep) 75%); background-size: 200% 100%; animation: shimmer 1.8s linear infinite; }
+.toast { animation: toast-in 0.2s ease-out; }
+.progress-bar-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--parchment) 35%, transparent), transparent); animation: sweep 1.4s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .intro-line { opacity: 1; transform: none; }
+  #mist { display: none; }
+}

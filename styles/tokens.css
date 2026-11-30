@@ -1,0 +1,20 @@
+/* Palette tokens. The only place hex values appear. */
+:root {
+  --ink: #111116;
+  --violet-deep: #21172E;
+  --parchment: #E8DFC9;
+  --arcane: #8E78BA;
+  --spectral: #79C9C0;
+  --brass: #B79A65;
+  --mist: #9B98A6;
+
+  --font-serif: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --line: color-mix(in srgb, var(--brass) 35%, transparent);
+  --line-soft: color-mix(in srgb, var(--mist) 25%, transparent);
+  --glow: color-mix(in srgb, var(--arcane) 35%, transparent);
+  --radius: 6px;
+  --space: 1rem;
+  --nav-w: 13rem;
+}

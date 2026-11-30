@@ -28,7 +28,7 @@ Vanilla ES modules, no bundler, no runtime dependencies. Pure logic has no DOM a
 - `src/ui/mist.js`: optional canvas mist, off under reduced motion, paused when the tab is hidden.
 - `src/ui/toast.js`: polite and alert live regions for messages.
 - `src/views/chamber.js`: Resurrection Chamber three step wizard (local deterministic analysis).
-- `src/views/common.js`: `attempt()` error wrapper, `live()` refreshable container, option helpers.
+- `src/views/common.js`: `attempt()` error wrapper, `live()` refreshable container, `debounce()`, option helpers.
 - `src/views/dashboard.js`: counts, recent activity, search with suggestions, quick actions, statistics charts.
 - `src/views/entrance.js`: landing page, skippable intro, Archivist role.
 - `src/views/evidence.js`: Evidence Room SVG graph with drag, pan, zoom, side panel, and list alternative.
@@ -45,3 +45,5 @@ Views export `render(ctx)`. `ctx` carries the repository, preferences, `go()`, `
 
 ## Tests
 `npm test` runs `node --test "tests/**/*.test.js"`. Property-style tests use the seeded helper in `tests/helpers/prop.js`.
+
+`tests/a11y-contrast.test.js` computes WCAG contrast ratios for the palette pairs in `styles/tokens.css`.

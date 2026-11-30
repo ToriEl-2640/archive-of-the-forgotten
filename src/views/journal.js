@@ -3,7 +3,7 @@ import { h } from '../ui/h.js';
 import { button, pageHead, field, textArea, textInput, emptyState, formatDate, sampleBadge, iconButton } from '../ui/components.js';
 import { validateJournalInput } from '../core/validation.js';
 import { tokenize } from '../core/search.js';
-import { attempt, live } from './common.js';
+import { attempt, debounce, live } from './common.js';
 
 function recordChecks(records, selected) {
   const boxes = records.map((r) => {
@@ -69,7 +69,8 @@ export function render(ctx) {
   });
 
   const q = textInput({ type: 'search', value: state.q, maxlength: '200' });
-  q.addEventListener('input', () => { state.q = q.value; timeline.refresh(); });
+  const refreshSoon = debounce(() => timeline.refresh());
+  q.addEventListener('input', () => { state.q = q.value; refreshSoon(); });
   const rec = h('select', null, h('option', { value: '' }, 'All records'), ...[...records].sort((a, b) => a.title.localeCompare(b.title, 'en')).map((r) => h('option', { value: r.id }, r.title)));
   rec.addEventListener('change', () => { state.recordId = rec.value; timeline.refresh(); });
 

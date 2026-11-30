@@ -48,3 +48,17 @@ export function recordOptions(records, placeholder) {
 export function showErrors(errors, fields) {
   for (const [k, f] of Object.entries(fields)) f.setError(errors[k] ?? '');
 }
+
+/**
+ * Delay calling fn until `ms` milliseconds pass without another call.
+ * @param {(...args: any[]) => void} fn
+ * @param {number} [ms]
+ * @returns {(...args: any[]) => void}
+ */
+export function debounce(fn, ms = 150) {
+  let timer = 0;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}

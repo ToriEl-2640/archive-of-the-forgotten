@@ -3,7 +3,7 @@ import { h } from '../ui/h.js';
 import { button, pageHead, emptyState, field, select, recordCard, sampleBadge } from '../ui/components.js';
 import { CATEGORIES, RECORD_STATUSES } from '../core/constants.js';
 import { search, filterRecords, sortItems } from '../core/search.js';
-import { attempt, live } from './common.js';
+import { attempt, debounce, live } from './common.js';
 
 /**
  * @param {object} ctx
@@ -48,7 +48,8 @@ export function render(ctx) {
     q.value = ''; cat.value = ''; st.value = ''; favBtn.setAttribute('aria-pressed', 'false');
     list.refresh();
   }
-  const on = (el, key) => el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => { state[key] = el.value; list.refresh(); });
+  const refreshSoon = debounce(() => list.refresh());
+  const on = (el, key) => el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => { state[key] = el.value; if (el.tagName === 'INPUT') refreshSoon(); else list.refresh(); });
   on(q, 'q'); on(cat, 'category'); on(st, 'status'); on(sort, 'sort');
 
   const favBtn = button('Favorites only', { icon: 'star', pressed: false, onClick: () => { state.favorite = !state.favorite; favBtn.setAttribute('aria-pressed', String(state.favorite)); list.refresh(); } });

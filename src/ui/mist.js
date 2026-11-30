@@ -11,7 +11,8 @@ export function startMist(canvas) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
   const color = getComputedStyle(document.documentElement).getPropertyValue('--arcane').trim() || '#8E78BA';
-  const puffs = Array.from({ length: 14 }, (_, i) => ({ x: (i * 97) % 100 / 100, y: (i * 61) % 100 / 100, r: 80 + (i * 37) % 120, s: 0.00002 + (i % 5) * 0.00001 }));
+  const MAX_PUFFS = 14;
+  const puffs = Array.from({ length: MAX_PUFFS }, (_, i) => ({ x: (i * 97) % 100 / 100, y: (i * 61) % 100 / 100, r: 80 + (i * 37) % 120, s: 0.00002 + (i % 5) * 0.00001 }));
   let raf = 0;
   let last = 0;
   function resize() { canvas.width = Math.ceil(window.innerWidth / 2); canvas.height = Math.ceil(window.innerHeight / 2); }

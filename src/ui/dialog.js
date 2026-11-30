@@ -2,6 +2,13 @@
 import { h, icon } from './h.js';
 import { button } from './components.js';
 
+/** Find a re-rendered trigger by aria-label. Returns null when the label is missing or not unique. */
+function findByLabel(label) {
+  if (!label) return null;
+  const found = document.querySelectorAll(`[aria-label="${CSS.escape(label)}"]`);
+  return found.length === 1 ? found[0] : null;
+}
+
 /**
  * Open a modal dialog.
  * @param {{title: string, body: Node, actions?: Node[], onClose?: () => void, wide?: boolean}} o
@@ -24,8 +31,7 @@ export function openDialog(o) {
     if (closed) return;
     closed = true;
     el.remove();
-    const back = trigger && document.contains(trigger) ? trigger
-      : triggerLabel ? document.querySelector(`[aria-label="${CSS.escape(triggerLabel)}"]`) : null;
+    const back = trigger && document.contains(trigger) ? trigger : findByLabel(triggerLabel);
     if (back && typeof back.focus === 'function') back.focus();
     o.onClose?.();
   }

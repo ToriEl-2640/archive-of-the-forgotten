@@ -1,5 +1,6 @@
 // Vault: favorites, important records, recents, collections, export and import, sample data.
 import { h } from '../ui/h.js';
+import { describeSampleRemoval } from '../core/sample-impact.js';
 import { button, pageHead, field, textInput, select, recordCard, statusBadge, sampleBadge, emptyState, iconButton } from '../ui/components.js';
 import { attempt, live, recordOptions } from './common.js';
 
@@ -97,7 +98,7 @@ export function render(ctx) {
         h('p', null, sampleCount ? `${sampleCount} labeled sample records are in the archive, with their connections, mysteries, journal entries, and collections.` : 'No sample data is loaded.'),
         h('div', { class: 'actions' },
           sampleCount ? button('Remove sample data', { variant: 'danger', icon: 'trash', onClick: async () => {
-            const ok = await ctx.confirm({ title: 'Remove sample data?', message: 'Every sample item is deleted in one action. Your own data is kept.', confirmLabel: 'Remove sample data' });
+            const ok = await ctx.confirm({ title: 'Remove sample data?', message: describeSampleRemoval(repo.sampleRemovalImpact()), confirmLabel: 'Remove sample data' });
             if (ok && attempt(() => repo.removeSampleData(), 'Sample data removed.')) ctx.refreshRoute();
           } }) : button('Load sample data', { icon: 'download', onClick: () => { if (attempt(() => repo.loadSampleData(), 'Sample data loaded.')) ctx.refreshRoute(); } })))),
     sec('Erase everything',

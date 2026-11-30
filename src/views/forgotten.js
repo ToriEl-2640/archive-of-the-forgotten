@@ -1,5 +1,6 @@
 // Forgotten records: list or grid with search, filters, sort, favorites, and sample data removal.
 import { h } from '../ui/h.js';
+import { describeSampleRemoval } from '../core/sample-impact.js';
 import { button, pageHead, emptyState, field, select, recordCard, sampleBadge } from '../ui/components.js';
 import { CATEGORIES, RECORD_STATUSES } from '../core/constants.js';
 import { search, filterRecords, sortItems } from '../core/search.js';
@@ -65,7 +66,7 @@ export function render(ctx) {
   const sampleBar = repo.hasSampleData()
     ? h('div', { class: 'panel row' }, sampleBadge(), h('span', null, `${repo.sampleCount()} sample records are present.`),
       button('Remove sample data', { small: true, variant: 'danger', icon: 'trash', onClick: async () => {
-        const ok = await ctx.confirm({ title: 'Remove sample data?', message: 'All sample records, connections, mysteries, journal entries, and collections will be deleted. Your own data is kept.', confirmLabel: 'Remove sample data' });
+        const ok = await ctx.confirm({ title: 'Remove sample data?', message: describeSampleRemoval(repo.sampleRemovalImpact()), confirmLabel: 'Remove sample data' });
         if (ok && attempt(() => repo.removeSampleData(), 'Sample data removed.')) ctx.refreshRoute();
       } }))
     : null;

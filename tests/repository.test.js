@@ -148,13 +148,15 @@ test('sample data load, labeled, removed in one action, user data kept', () => {
   assert.equal(repo.loadSampleData(), 0);
   assert.ok(repo.hasSampleData());
   repo.addRelation({ fromId: mine.id, toId: 'sample-rec-voynich', type: 'Related to' });
-  repo.updateMystery(repo.listMysteries()[0].id, { linkedRecordIds: [mine.id, 'sample-rec-voynich'] });
+  const own = repo.createMystery({ title: 'Own', question: 'Q?' });
+  repo.updateMystery(own.id, { linkedRecordIds: [mine.id, 'sample-rec-voynich'] });
   const removed = repo.removeSampleData();
   assert.equal(removed, added);
   assert.equal(repo.hasSampleData(), false);
   assert.deepEqual(repo.listRecords().map((r) => r.id), [mine.id]);
   assert.equal(repo.listRelations().length, 0);
-  assert.equal(repo.listMysteries().length, 0);
+  assert.deepEqual(repo.listMysteries().map((m) => m.id), [own.id]);
+  assert.deepEqual(repo.getMystery(own.id).linkedRecordIds, [mine.id]);
 });
 
 test('reset clears everything and notifies', () => {
@@ -236,4 +238,62 @@ test('property: arbitrary record input never corrupts state', () => {
       assert.equal(new Set(x.tags).size, x.tags.length);
     }
   });
+});
+
+test('editing a sample record adopts it so removeSampleData keeps it', () => {
+  const { repo } = makeRepo();
+  repo.loadSampleData();
+  const edited = repo.updateRecord('sample-rec-voynich', { notes: 'My own notes' });
+  assert.equal(edited.isSample, false);
+  const before = repo.sampleCount();
+  repo.removeSampleData();
+  assert.ok(before > 0);
+  assert.equal(repo.getRecord('sample-rec-voynich').notes, 'My own notes');
+  assert.equal(repo.hasSampleData(), false);
+});
+
+test('favoriting a sample record does not adopt it', () => {
+  const { repo } = makeRepo();
+  repo.loadSampleData();
+  assert.equal(repo.setFavorite('sample-rec-voynich', true).isSample, true);
+});
+
+test('editing a sample mystery, entry, or collection adopts it', () => {
+  const { repo } = makeRepo();
+  repo.loadSampleData();
+  const m = repo.listMysteries()[0];
+  const j = repo.listJournal()[0];
+  const c = repo.listCollections()[0];
+  repo.updateMystery(m.id, { title: m.title + ' (mine)' });
+  repo.updateEntry(j.id, { title: j.title + ' (mine)' });
+  repo.updateCollection(c.id, { name: c.name + ' (mine)' });
+  repo.removeSampleData();
+  assert.ok(repo.getMystery(m.id));
+  assert.ok(repo.listJournal().some((x) => x.id === j.id));
+  assert.ok(repo.listCollections().some((x) => x.id === c.id));
+});
+
+test('sampleRemovalImpact counts user relations and links, and the message is accurate', async () => {
+  const { describeSampleRemoval } = await import('../src/core/sample-impact.js');
+  const { repo } = makeRepo();
+  const mine = repo.createRecord(rec('Mine'));
+  repo.loadSampleData();
+  const base = repo.sampleRemovalImpact();
+  assert.equal(base.userRelations, 0);
+  assert.equal(base.userLinks, 0);
+  repo.addRelation({ fromId: mine.id, toId: 'sample-rec-voynich', type: 'Related to' });
+  const own = repo.createMystery({ title: 'Own mystery', question: 'Q?' });
+  repo.updateMystery(own.id, { linkedRecordIds: [mine.id, 'sample-rec-voynich'] });
+  const impact = repo.sampleRemovalImpact();
+  assert.equal(impact.userRelations, 1);
+  assert.equal(impact.userLinks, 1);
+  assert.equal(impact.relations, base.relations + 1);
+  const msg = describeSampleRemoval(impact);
+  assert.match(msg, /1 connection you created to sample records will be deleted/);
+  assert.match(msg, /1 link from your own/);
+  assert.equal(msg.includes('\u2014'), false);
+  const removed = repo.removeSampleData();
+  assert.equal(removed, impact.records);
+  assert.deepEqual(repo.getMystery(own.id).linkedRecordIds, [mine.id]);
+  assert.equal(repo.listRelations().length, 0);
 });

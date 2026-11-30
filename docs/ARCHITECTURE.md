@@ -8,6 +8,7 @@ Vanilla ES modules, no bundler, no runtime dependencies. Pure logic has no DOM a
 - `src/core/validation.js`: input validation and normalization for records, relations, mysteries, journal entries, collections, and imported documents.
 - `src/core/search.js`: global search with ranking (title 5, tag 3, body 1), filters, sorting, and suggestions.
 - `src/core/restoration.js`: local deterministic restoration analysis (engine `local-deterministic`). Not AI, and it never recovers lost facts.
+- `src/core/sample-impact.js`: plain-language summary of what removing sample data deletes, built from `sampleRemovalImpact()`.
 - `src/core/stats.js`: dashboard statistics derived from real records.
 - `src/core/graph.js`: evidence graph with deterministic seeded layout, neighbors, and a text alternative.
 

@@ -103,6 +103,7 @@ export function createRepository(adapter, options = {}) {
       if (!v.ok) fail(v);
       Object.assign(rec, v.value);
       if ('favorite' in patch) rec.favorite = patch.favorite === true;
+      if (Object.keys(patch).some((k) => k !== 'favorite')) rec.isSample = false;
       touch(rec);
       commit();
       return clone(rec);
@@ -194,7 +195,7 @@ export function createRepository(adapter, options = {}) {
       const m = need(doc.mysteries, id, 'Mystery');
       const v = validateMysteryInput({ ...m, ...patch });
       if (!v.ok) fail(v);
-      Object.assign(m, v.value, { linkedRecordIds: existingIds(v.value.linkedRecordIds), updatedAt: now() });
+      Object.assign(m, v.value, { linkedRecordIds: existingIds(v.value.linkedRecordIds), updatedAt: now(), isSample: false });
       commit();
       return clone(m);
     },
@@ -235,7 +236,7 @@ export function createRepository(adapter, options = {}) {
       const e = need(doc.journal, id, 'Journal entry');
       const v = validateJournalInput({ ...e, ...patch });
       if (!v.ok) fail(v);
-      Object.assign(e, v.value, { recordIds: existingIds(v.value.recordIds) });
+      Object.assign(e, v.value, { recordIds: existingIds(v.value.recordIds), isSample: false });
       commit();
       return clone(e);
     },
@@ -274,7 +275,7 @@ export function createRepository(adapter, options = {}) {
       const c = need(doc.collections, id, 'Collection');
       const v = validateCollectionInput({ ...c, ...patch });
       if (!v.ok) fail(v);
-      Object.assign(c, v.value, { recordIds: existingIds(v.value.recordIds) });
+      Object.assign(c, v.value, { recordIds: existingIds(v.value.recordIds), isSample: false });
       commit();
       return clone(c);
     },
@@ -321,6 +322,27 @@ export function createRepository(adapter, options = {}) {
       addAll(doc.collections, s.collections);
       commit();
       return added;
+    },
+    /**
+     * Describe what removeSampleData would delete. Items the user edited are no longer sample items and are kept.
+     * @returns {{records: number, relations: number, userRelations: number, mysteries: number, journal: number, collections: number, userLinks: number}}
+     */
+    sampleRemovalImpact() {
+      const gone = new Set(doc.records.filter((r) => r.isSample === true).map((r) => r.id));
+      const rels = doc.relations.filter((r) => r.isSample === true || gone.has(r.fromId) || gone.has(r.toId));
+      const kept = (l) => l.filter((x) => x.isSample !== true);
+      const userLinks = kept(doc.mysteries).reduce((n, m) => n + m.linkedRecordIds.filter((x) => gone.has(x)).length, 0)
+        + kept(doc.journal).reduce((n, j) => n + j.recordIds.filter((x) => gone.has(x)).length, 0)
+        + kept(doc.collections).reduce((n, c) => n + c.recordIds.filter((x) => gone.has(x)).length, 0);
+      return {
+        records: gone.size,
+        relations: rels.length,
+        userRelations: rels.filter((r) => r.isSample !== true).length,
+        mysteries: doc.mysteries.length - kept(doc.mysteries).length,
+        journal: doc.journal.length - kept(doc.journal).length,
+        collections: doc.collections.length - kept(doc.collections).length,
+        userLinks,
+      };
     },
     /** Remove every sample item and anything that pointed at sample records. @returns {number} sample records removed */
     removeSampleData() {

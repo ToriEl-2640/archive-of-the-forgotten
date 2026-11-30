@@ -14,7 +14,7 @@ for (const f of files) {
   let text;
   try { text = readFileSync(f, 'utf8'); } catch { continue; }
   const rel = f.slice(root.length + 1);
-  if (text.includes('\u2014') && !rel.startsWith('.kiro/settings')) problems.push(`${rel}: contains an em dash`);
+  if (text.includes('\u2014')) problems.push(`${rel}: contains an em dash`);
   if (rel.startsWith('src/') && /\.(innerHTML|outerHTML)\s*=|document\.write\(|insertAdjacentHTML\(/.test(text)) {
     problems.push(`${rel}: unsafe HTML sink (use textContent or the h() helper)`);
   }

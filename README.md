@@ -76,7 +76,7 @@ Accessibility was checked with automated contrast tests and manual headless brow
 
 ## Deployment
 
-The output of `npm run build` is the static `dist/` folder. Upload it to any static host. For GitHub Pages, `.github/workflows/pages.yml` runs `npm test`, `npm run validate`, `npm run lint`, and `npm run build` on pushes to `main`, then deploys `dist/`. Enable Pages with the "GitHub Actions" source in the repository settings. This workflow has not been run on GitHub yet.
+The output of `npm run build` is the static `dist/` folder. Upload it to any static host. For GitHub Pages, `.github/workflows/pages.yml` runs `npm test`, `npm run validate`, `npm run lint`, and `npm run build` on pushes to `main`, then deploys `dist/`. Enable Pages with the "GitHub Actions" source in the repository settings.
 
 ## Limitations
 
